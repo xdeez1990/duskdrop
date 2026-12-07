@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #090b10;
+  --bg-surface: #0f131a;
+  --bg-elevated: #151b24;
+  --bg-hover: #1b2330;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted: #565f6d;
+  --accent-blue: #3b82f6;
+  --accent-purple: #a371f7;
+  --accent-green: #2ea043;
+  --accent-green-bright: #3fb950;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), "JetBrains Mono", "SF Mono", Consolas, "Liberation Mono",
+    Menlo, monospace;
+  font-variant-ligatures: contextual;
+}
+
+/* Atmospheric top glow + subtle grid */
+.dusk-backdrop {
+  background-image:
+    radial-gradient(
+      ellipse 75% 42% at 50% -10%,
+      rgba(59, 130, 246, 0.16),
+      rgba(163, 113, 247, 0.07) 48%,
+      transparent 80%
+    ),
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
+  background-position: center top, center top, center top;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(9, 11, 16, 0.45);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 148, 158, 0.24);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 148, 158, 0.42);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/*Syntax Theme 1: Monokai Pro (Default — homage to original Rouge Monokai)*/
+[data-syntax-theme="monokai"],
+.syntax-scope {
+  --syn-bg: #0f1218;
+  --syn-fg: #f8f8f2;
+  --syn-gutter: #495162;
+  --syn-keyword: #ff6188;
+  --syn-string: #ffd866;
+  --syn-function: #a9dc76;
+  --syn-number: #ab9df2;
+  --syn-type: #78dce8;
+  --syn-variable: #fc9867;
+  --syn-comment: #69707d;
+  --syn-attr: #78dce8;
+  --syn-operator: #ff6188;
+}
+
+/*Syntax Theme 2: GitHub Dark*/
+[data-syntax-theme="github-dark"] {
+  --syn-bg: #0d1117;
+  --syn-fg: #e6edf3;
+  --syn-gutter: #484f58;
+  --syn-keyword: #ff7b72;
+  --syn-string: #a5d6ff;
+  --syn-function: #d2a8ff;
+  --syn-number: #79c0ff;
+  --syn-type: #ffa657;
+  --syn-variable: #ffa657;
+  --syn-comment: #8b949e;
+  --syn-attr: #79c0ff;
+  --syn-operator: #ff7b72;
+}
+
+/*Syntax Theme 3: Tokyo Night*/
+[data-syntax-theme="tokyo-night"] {
+  --syn-bg: #11131f;
+  --syn-fg: #c0caf5;
+  --syn-gutter: #444b6a;
+  --syn-keyword: #bb9af7;
+  --syn-string: #9ece6a;
+  --syn-function: #7aa2f7;
+  --syn-number: #ff9e64;
+  --syn-type: #2ac3de;
+  --syn-variable: #e0af68;
+  --syn-comment: #565f89;
+  --syn-attr: #7dcfff;
+  --syn-operator: #89ddff;
+}
+
+/*Syntax Theme 4: Dracula*/
+[data-syntax-theme="dracula"] {
+  --syn-bg: #12131c;
+  --syn-fg: #f8f8f2;
+  --syn-gutter: #535974;
+  --syn-keyword: #ff79c6;
+  --syn-string: #f1fa8c;
+  --syn-function: #50fa7b;
+  --syn-number: #bd93f9;
+  --syn-type: #8be9fd;
+  --syn-variable: #ffb86c;
+  --syn-comment: #6272a4;
+  --syn-attr: #50fa7b;
+  --syn-operator: #ff79c6;
+}
+
+/* Highlight.js token mappings */
+.syntax-content {
+  color: var(--syn-fg);
+}
+.syntax-surface {
+  background-color: var(--syn-bg);
+}
+.syntax-gutter {
+  color: var(--syn-gutter);
+}
+
+.syntax-content .hljs-keyword,
+.syntax-content .hljs-selector-tag,
+.syntax-content .hljs-literal,
+.syntax-content .hljs-section,
+.syntax-content .hljs-doctag {
+  color: var(--syn-keyword);
+  font-weight: 500;
+}
+
+.syntax-content .hljs-string,
+.syntax-content .hljs-regexp,
+.syntax-content .hljs-addition,
+.syntax-content .hljs-meta .hljs-string {
+  color: var(--syn-string);
+}
+
+.syntax-content .hljs-title,
+.syntax-content .hljs-title.function_,
+.syntax-content .hljs-function,
+.syntax-content .hljs-built_in {
+  color: var(--syn-function);
+}
+
+.syntax-content .hljs-title.class_,
+.syntax-content .hljs-type,
+.syntax-content .hljs-class {
+  color: var(--syn-type);
+}
+
+.syntax-content .hljs-number,
+.syntax-content .hljs-symbol,
+.syntax-content .hljs-bullet {
+  color: var(--syn-number);
+}
+
+.syntax-content .hljs-variable,
+.syntax-content .hljs-template-variable,
+.syntax-content .hljs-params {
+  color: var(--syn-variable);
+}
+
+.syntax-content .hljs-attr,
+.syntax-content .hljs-attribute,
+.syntax-content .hljs-property,
+.syntax-content .hljs-tag,
+.syntax-content .hljs-name {
+  color: var(--syn-attr);
+}
+
+.syntax-content .hljs-operator,
+.syntax-content .hljs-punctuation {
+  color: var(--syn-operator);
+}
+
+.syntax-content .hljs-comment,
+.syntax-content .hljs-quote,
+.syntax-content .hljs-meta {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+
+.syntax-content .hljs-deletion {
+  color: #f85149;
+}
+
+/* Active line highlight in viewer */
+.code-row {
+  transition: background-color 0.1s ease;
+}
+.code-row:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+.code-row.is-highlighted {
+  background-color: rgba(59, 130, 246, 0.14);
+  box-shadow: inset 3px 0 0 #3b82f6;
+}
+.code-row.is-highlighted .line-num-btn {
+  color: #79c0ff;
+  font-weight: 600;
+}
