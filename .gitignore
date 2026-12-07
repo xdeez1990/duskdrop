@@ -17,6 +17,6 @@ next-env.d.ts
 .DS_Store
 *.pem
 *.tsbuildinfo
-
+.open-next
 # downloadable source archive artifact
 public/duskdrop-source.zip
