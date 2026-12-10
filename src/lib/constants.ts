@@ -9,20 +9,12 @@ export interface LanguageConfig {
 
 export const LANGUAGES: LanguageConfig[] = [
   {
-    id: "ruby",
-    label: "Ruby",
-    ext: "rb",
-    dotColor: "#ef4444",
-    badgeBg: "rgba(239, 68, 68, 0.14)",
-    badgeText: "#fca5a5",
-  },
-  {
-    id: "python",
-    label: "Python",
-    ext: "py",
-    dotColor: "#3b82f6",
-    badgeBg: "rgba(59, 130, 246, 0.14)",
-    badgeText: "#93c5fd",
+    id: "typescript",
+    label: "TypeScript",
+    ext: "ts",
+    dotColor: "#38bdf8",
+    badgeBg: "rgba(56, 189, 248, 0.14)",
+    badgeText: "#7dd3fc",
   },
   {
     id: "javascript",
@@ -33,16 +25,32 @@ export const LANGUAGES: LanguageConfig[] = [
     badgeText: "#fde047",
   },
   {
-    id: "typescript",
-    label: "TypeScript",
-    ext: "ts",
-    dotColor: "#38bdf8",
-    badgeBg: "rgba(56, 189, 248, 0.14)",
-    badgeText: "#7dd3fc",
+    id: "python",
+    label: "Python",
+    ext: "py",
+    dotColor: "#3b82f6",
+    badgeBg: "rgba(59, 130, 246, 0.14)",
+    badgeText: "#93c5fd",
+  },
+  {
+    id: "go",
+    label: "Go",
+    ext: "go",
+    dotColor: "#22d3ee",
+    badgeBg: "rgba(34, 211, 238, 0.14)",
+    badgeText: "#a5f3fc",
+  },
+  {
+    id: "sql",
+    label: "SQL",
+    ext: "sql",
+    dotColor: "#06b6d4",
+    badgeBg: "rgba(6, 182, 212, 0.14)",
+    badgeText: "#67e8f9",
   },
   {
     id: "html",
-    label: "HTML / ERB",
+    label: "HTML",
     ext: "html",
     dotColor: "#f97316",
     badgeBg: "rgba(249, 115, 22, 0.14)",
@@ -57,28 +65,100 @@ export const LANGUAGES: LanguageConfig[] = [
     badgeText: "#d8b4fe",
   },
   {
-    id: "json",
-    label: "JSON",
-    ext: "json",
+    id: "scss",
+    label: "SCSS",
+    ext: "scss",
+    dotColor: "#db2777",
+    badgeBg: "rgba(219, 39, 119, 0.14)",
+    badgeText: "#f9a8d4",
+  },
+  {
+    id: "csharp",
+    label: "C#",
+    ext: "cs",
+    dotColor: "#8b5cf6",
+    badgeBg: "rgba(139, 92, 246, 0.14)",
+    badgeText: "#c4b5fd",
+  },
+  {
+    id: "php",
+    label: "PHP",
+    ext: "php",
+    dotColor: "#6366f1",
+    badgeBg: "rgba(99, 102, 241, 0.14)",
+    badgeText: "#a5b4fc",
+  },
+  {
+    id: "kotlin",
+    label: "Kotlin",
+    ext: "kt",
+    dotColor: "#7c3aed",
+    badgeBg: "rgba(124, 58, 237, 0.14)",
+    badgeText: "#c4b5fd",
+  },
+  {
+    id: "swift",
+    label: "Swift",
+    ext: "swift",
+    dotColor: "#f59e0b",
+    badgeBg: "rgba(245, 158, 11, 0.14)",
+    badgeText: "#fcd34d",
+  },
+  {
+    id: "yaml",
+    label: "YAML",
+    ext: "yaml",
     dotColor: "#10b981",
     badgeBg: "rgba(16, 185, 129, 0.14)",
     badgeText: "#6ee7b7",
   },
   {
-    id: "sql",
-    label: "SQL",
-    ext: "sql",
-    dotColor: "#06b6d4",
-    badgeBg: "rgba(6, 182, 212, 0.14)",
+    id: "dockerfile",
+    label: "Dockerfile",
+    ext: "Dockerfile",
+    dotColor: "#0ea5e9",
+    badgeBg: "rgba(14, 165, 233, 0.14)",
+    badgeText: "#7dd3fc",
+  },
+  {
+    id: "markdown",
+    label: "Markdown",
+    ext: "md",
+    dotColor: "#8b5cf6",
+    badgeBg: "rgba(139, 92, 246, 0.14)",
+    badgeText: "#c4b5fd",
+  },
+  {
+    id: "xml",
+    label: "XML",
+    ext: "xml",
+    dotColor: "#059669",
+    badgeBg: "rgba(5, 150, 105, 0.14)",
+    badgeText: "#6ee7b7",
+  },
+  {
+    id: "powershell",
+    label: "PowerShell",
+    ext: "ps1",
+    dotColor: "#0891b2",
+    badgeBg: "rgba(8, 145, 178, 0.14)",
     badgeText: "#67e8f9",
   },
   {
-    id: "go",
-    label: "Go",
-    ext: "go",
-    dotColor: "#22d3ee",
-    badgeBg: "rgba(34, 211, 238, 0.14)",
-    badgeText: "#a5f3fc",
+    id: "lua",
+    label: "Lua",
+    ext: "lua",
+    dotColor: "#ea580c",
+    badgeBg: "rgba(234, 88, 12, 0.14)",
+    badgeText: "#fed7aa",
+  },
+  {
+    id: "ruby",
+    label: "Ruby",
+    ext: "rb",
+    dotColor: "#ef4444",
+    badgeBg: "rgba(239, 68, 68, 0.14)",
+    badgeText: "#fca5a5",
   },
   {
     id: "java",
@@ -103,6 +183,14 @@ export const LANGUAGES: LanguageConfig[] = [
     dotColor: "#fb923c",
     badgeBg: "rgba(251, 146, 60, 0.14)",
     badgeText: "#fdba74",
+  },
+  {
+    id: "json",
+    label: "JSON",
+    ext: "json",
+    dotColor: "#10b981",
+    badgeBg: "rgba(16, 185, 129, 0.14)",
+    badgeText: "#6ee7b7",
   },
   {
     id: "bash",
@@ -136,21 +224,28 @@ export function detectLanguageFromFilename(filename: string): string | null {
   if (!clean.includes(".")) return null;
   const ext = clean.split(".").pop() ?? "";
   const extMap: Record<string, string> = {
-    rb: "ruby",
-    erb: "html",
-    ru: "ruby",
-    py: "python",
+    ts: "typescript",
     js: "javascript",
     mjs: "javascript",
     jsx: "javascript",
-    ts: "typescript",
     tsx: "typescript",
     html: "html",
     htm: "html",
     css: "css",
-    scss: "css",
-    json: "json",
-    sql: "sql",
+    scss: "scss",
+    php: "php",
+    kt: "kotlin",
+    swift: "swift",
+    yaml: "yaml",
+    yml: "yaml",
+    md: "markdown",
+    xml: "xml",
+    ps1: "powershell",
+    lua: "lua",
+    rb: "ruby",
+    erb: "html",
+    ru: "ruby",
+    py: "python",
     go: "go",
     java: "java",
     cpp: "cpp",
@@ -163,7 +258,7 @@ export function detectLanguageFromFilename(filename: string): string | null {
     zsh: "bash",
     bash: "bash",
     txt: "plaintext",
-    md: "plaintext",
+    json: "json",
   };
   return extMap[ext] ?? null;
 }
@@ -202,43 +297,72 @@ export const SYNTAX_THEMES: SyntaxThemeOption[] = [
 ];
 
 export const SAMPLE_SNIPPETS: Record<string, { title: string; code: string }> = {
-  ruby: {
-    title: "rate_limiter.rb",
-    code: `# Потокобезопасный Token Bucket ограничитель запросов
-class TokenBucket
-  def initialize(capacity:, refill_rate:)
-    @capacity = capacity.to_f
-    @tokens = capacity.to_f
-    @refill_rate = refill_rate.to_f
-    @last_refill = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    @mutex = Mutex.new
-  end
+  typescript: {
+    title: "snippet.ts",
+    code: `// Типизированный REST API обработчик
+import { z } from "zod";
 
-  def allow?(cost = 1.0)
-    @mutex.synchronize do
-      refill!
-      return false if @tokens < cost
+const UserSchema = z.object({
+  id: z.string(),
+  name: z.string().min(2),
+  email: z.string().email(),
+  createdAt: z.string().datetime(),
+});
 
-      @tokens -= cost
-      true
-    end
-  end
+type User = z.infer<typeof UserSchema>;
 
-  private
+export async function getUser(id: string): Promise<User> {
+  const response = await fetch(\`/api/users/\${id}\`);
+  const data = await response.json();
+  
+  return UserSchema.parse(data);
+}
 
-  def refill!
-    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    elapsed = now - @last_refill
-    @tokens = [@capacity, @tokens + elapsed * @refill_rate].min
-    @last_refill = now
-  end
-end
+// Пример использования
+async function main() {
+  try {
+    const user = await getUser("123");
+    console.log("Пользователь:", user.name);
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      console.error("Ошибка валидации:", error.errors);
+    }
+  }
+}`,
+  },
+  javascript: {
+    title: "snippet.js",
+    code: `// Debounce функция для оптимизации событий
+export function createDebounce(fn, waitMs = 250) {
+  let timerId = null;
 
-limiter = TokenBucket.new(capacity: 10, refill_rate: 2.5)
-puts "Запрос разрешён: #{limiter.allow?}"`,
+  function debounced(...args) {
+    if (timerId !== null) clearTimeout(timerId);
+    timerId = setTimeout(() => {
+      timerId = null;
+      fn.apply(this, args);
+    }, waitMs);
+  }
+
+  debounced.cancel = () => {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+  };
+
+  return debounced;
+}
+
+// Пример использования с resize
+const handleResize = createDebounce(() => {
+  console.log("Размер окна:", window.innerWidth);
+}, 200);
+
+window.addEventListener("resize", handleResize);`,
   },
   python: {
-    title: "retry_async.py",
+    title: "snippet.py",
     code: `import asyncio
 import functools
 from typing import Callable, TypeVar
@@ -262,27 +386,46 @@ def with_backoff(retries: int = 3, base_delay: float = 0.4):
         return wrapper
     return decorator`,
   },
-  javascript: {
-    title: "debounce.js",
-    code: `export function createDebounce(fn, waitMs = 250) {
-  let timerId = null;
+  go: {
+    title: "snippet.go",
+    code: `package main
 
-  function debounced(...args) {
-    if (timerId !== null) clearTimeout(timerId);
-    timerId = setTimeout(() => {
-      timerId = null;
-      fn.apply(this, args);
-    }, waitMs);
-  }
+import (
+	"context"
+	"fmt"
+	"time"
+)
 
-  debounced.cancel = () => {
-    if (timerId !== null) {
-      clearTimeout(timerId);
-      timerId = null;
-    }
-  };
+type Task struct {
+	ID        int
+	Name      string
+	CreatedAt time.Time
+}
 
-  return debounced;
+type TaskManager struct {
+	tasks []Task
+}
+
+func NewTaskManager() *TaskManager {
+	return &TaskManager{
+		tasks: make([]Task, 0),
+	}
+}
+
+func (tm *TaskManager) AddTask(name string) int {
+	task := Task{
+		ID:        len(tm.tasks) + 1,
+		Name:      name,
+		CreatedAt: time.Now(),
+	}
+	tm.tasks = append(tm.tasks, task)
+	return task.ID
+}
+
+func main() {
+	manager := NewTaskManager()
+	id := manager.AddTask("Обработать заказ")
+	fmt.Printf("Создана задача #%d: %s\n", id, manager.tasks[0].Name)
 }`,
   },
   sql: {
@@ -293,10 +436,36 @@ def with_backoff(retries: int = 3, base_delay: float = 0.4):
   SUM(views) AS total_views,
   ROUND(AVG(LENGTH(content))) AS avg_chars
 FROM snippets
-WHERE expires_at > NOW()
+WHERE expires_at > strftime('%s', 'now')
   AND burned = FALSE
 GROUP BY language
 ORDER BY active_count DESC;`,
+  },
+  html: {
+    title: "snippet.html",
+    code: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пример компонента</title>
+    <style>
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            color: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Заголовок компонента</h1>
+        <p>Это пример HTML с современным дизайном</p>
+    </div>
+</body>
+</html>`,
   },
 };
 

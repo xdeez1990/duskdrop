@@ -17,7 +17,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const { fork } = await searchParams;
 
   let forkContent = "";
-  let forkLanguage = "ruby";
+  let forkLanguage = "typescript";
   let forkTitle = "";
   let forkedFromSlug: string | null = null;
 
@@ -47,13 +47,13 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const recentItems = await getRecentPublicSnippets(6);
 
   return (
-    <div>
+    <div className="stagger-container">
       {/* Hero Header */}
-      <div className="mb-6 flex flex-col gap-2">
+      <div className="mb-6 flex flex-col gap-2 animate-fade-in">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-300">
             <Sparkles className="h-3.5 w-3.5" />
-            14 языков · Нумерация строк · Автоудаление по таймеру
+            25+ языков · Нумерация строк · Автоудаление по таймеру
           </span>
           {forkedFromSlug && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/12 px-3 py-1 text-xs font-medium text-purple-300">
@@ -63,29 +63,33 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           )}
         </div>
 
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl animate-fade-in-delay-100">
           Поделитесь кодом за пару секунд
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-[#8b949e] sm:text-[15px]">
+        <p className="max-w-2xl text-sm leading-relaxed text-[#8b949e] sm:text-[15px] animate-fade-in-delay-200">
           Вставьте код, выберите язык и срок жизни — получите короткую ссылку с
           подсветкой синтаксиса, выделением строк и мгновенным копированием.
         </p>
       </div>
 
       {/* Main IDE Snippet Editor */}
-      <SnippetCreator
-        key={forkedFromSlug ?? "fresh"}
-        initialContent={forkContent}
-        initialLanguage={forkLanguage}
-        initialTitle={forkTitle}
-      />
+      <div className="animate-fade-in-delay-300">
+        <SnippetCreator
+          key={forkedFromSlug ?? "fresh"}
+          initialContent={forkContent}
+          initialLanguage={forkLanguage}
+          initialTitle={forkTitle}
+        />
+      </div>
 
       {/* Recent Public Snippets Feed */}
-      <RecentSnippets items={recentItems.map(item => ({
-        ...item,
-        createdAt: new Date(item.createdAt * 1000),
-        expiresAt: new Date(item.expiresAt * 1000)
-      }))} />
+      <div className="animate-fade-in-delay-400">
+        <RecentSnippets items={recentItems.map(item => ({
+          ...item,
+          createdAt: new Date(item.createdAt * 1000),
+          expiresAt: new Date(item.expiresAt * 1000)
+        }))} />
+      </div>
     </div>
   );
 }

@@ -38,7 +38,7 @@ interface SnippetCreatorProps {
 
 export function SnippetCreator({
   initialContent = "",
-  initialLanguage = "ruby",
+  initialLanguage = "typescript",
   initialTitle = "",
 }: SnippetCreatorProps) {
   const router = useRouter();
@@ -112,7 +112,7 @@ export function SnippetCreator({
   const handleInsertSample = () => {
     const sample =
       SAMPLE_SNIPPETS[language] ??
-      SAMPLE_SNIPPETS.ruby;
+      SAMPLE_SNIPPETS.typescript;
     setContent(sample.code);
     if (!title) {
       setTitle(sample.title);

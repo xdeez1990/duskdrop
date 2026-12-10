@@ -1,3 +1,4 @@
+import SplashScreen from "@/components/SplashScreen";
 import { Header } from "@/components/Header";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="ru"
       className={`${inter.variable} ${jetbrainsMono.variable} dark`}
     >
+        <SplashScreen />
       <body className="dusk-backdrop flex min-h-screen flex-col bg-[#090b10] text-[#e6edf3] antialiased">
         <Header />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
