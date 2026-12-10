@@ -1,10 +1,13 @@
-name = "duskdrop"
+name = "dsk"
+main = ".open-next/worker.js"
 compatibility_date = "2024-12-07"
+compatibility_flags = ["nodejs_compat"]
 
-[env.production]
-vars = { DATABASE_URL = "D1_DATABASE_URL" }
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
 
-[[env.production.d1_databases]]
+[[d1_databases]]
 binding = "DB"
-database_name = "duskdrop"
-database_id = "your-d1-database-id"
+database_name = "duskdrop-db"
+database_id = "616d3541-c064-439a-af8f-86fb171b18ab"
