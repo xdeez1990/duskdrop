@@ -1,0 +1,10 @@
+name = "duskdrop"
+compatibility_date = "2024-12-07"
+
+[env.production]
+vars = { DATABASE_URL = "D1_DATABASE_URL" }
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "duskdrop"
+database_id = "your-d1-database-id"
