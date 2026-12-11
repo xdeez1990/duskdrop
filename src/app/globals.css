@@ -464,3 +464,61 @@ body {
   color: #79c0ff;
   font-weight: 600;
 }
+
+/* Drag and Drop Animations */
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-4px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+/* Word Wrap Toggle Animation */
+@keyframes toggle-on {
+  0% {
+    background-color: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  100% {
+    background-color: rgba(59, 130, 246, 0.15);
+    border-color: rgba(59, 130, 246, 0.4);
+  }
+}
+
+@keyframes toggle-off {
+  0% {
+    background-color: rgba(59, 130, 246, 0.15);
+    border-color: rgba(59, 130, 246, 0.4);
+  }
+  100% {
+    background-color: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* Custom scrollbar for syntax surface */
+.syntax-surface::-webkit-scrollbar {
+  width: 8px;
+}
+
+.syntax-surface::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.syntax-surface::-webkit-scrollbar-thumb {
+  background: rgba(139, 148, 158, 0.2);
+  border-radius: 4px;
+}
+
+.syntax-surface::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 148, 158, 0.3);
+}

@@ -275,11 +275,12 @@ export const TTL_OPTIONS: TtlOption[] = [
   { value: "1d", label: "1 день", seconds: 24 * 60 * 60 },
   { value: "7d", label: "7 дней", seconds: 7 * 24 * 60 * 60 },
   { value: "30d", label: "30 дней", seconds: 30 * 24 * 60 * 60 },
+  { value: "on_read", label: "После первого просмотра", seconds: 0 },
 ];
 
 export const TTL_SECONDS_MAP: Record<string, number> = Object.fromEntries(
   TTL_OPTIONS.map((t) => [t.value, t.seconds])
-);
+) as Record<string, number>;
 
 export type SyntaxThemeId = "monokai" | "github-dark" | "tokyo-night" | "dracula";
 

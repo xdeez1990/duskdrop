@@ -44,6 +44,7 @@ export async function POST(request: Request) {
     let title = "";
     let isUnlisted = false;
     let burnAfterRead = false;
+    let password = "";
 
     if (contentType.includes("application/json")) {
       const body = await request.json();
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
       title = String(body.title ?? "").trim();
       isUnlisted = Boolean(body.isUnlisted);
       burnAfterRead = Boolean(body.burnAfterRead);
+      password = String(body.password ?? "").trim();
     } else {
       const formData = await request.formData();
       content = String(formData.get("content") ?? "");
@@ -63,6 +65,7 @@ export async function POST(request: Request) {
       title = String(formData.get("title") ?? "").trim();
       isUnlisted = formData.get("isUnlisted") === "true";
       burnAfterRead = formData.get("burnAfterRead") === "true";
+      password = String(formData.get("password") ?? "").trim();
     }
 
     if (!content.trim()) {
@@ -94,8 +97,11 @@ export async function POST(request: Request) {
       slug = generateSlug(7);
     }
 
+    // Generate delete token for author
+    const deleteToken = crypto.randomUUID();
+
     const now = Date.now();
-    const expiresAt = (now + ttlSeconds * 1000) / 1000;
+    const expiresAt = ttl === "on_read" ? null : (now + ttlSeconds * 1000) / 1000;
 
     const [inserted] = await db
       .insert(snippets)
@@ -109,9 +115,11 @@ export async function POST(request: Request) {
         isUnlisted: burnAfterRead ? true : isUnlisted,
         burnAfterRead,
         burned: false,
+        password: password ? password.slice(0, 100) : null,
+        deleteToken,
         views: 0,
         createdAt: now / 1000,
-        expiresAt,
+        expiresAt: expiresAt || Math.floor(Date.now() / 1000) + (ttlSeconds * 1000) / 1000,
       })
       .returning();
 

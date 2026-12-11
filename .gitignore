@@ -20,3 +20,7 @@ next-env.d.ts
 
 # downloadable source archive artifact
 public/duskdrop-source.zip
+
+.open-next/
+.wrangler/
+db.sqlite

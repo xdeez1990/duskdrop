@@ -1,6 +1,6 @@
 "use client";
 
-import { FileCode2, Plus, BarChart3 } from "lucide-react";
+import { BarChart3, FileCode2, FolderOpen, History, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { DuskdropLogo } from "./DuskdropLogo";
@@ -41,6 +41,16 @@ export function Header() {
               <BarChart3 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Статистика</span>
               <span className="sm:hidden">Стат</span>
+            </Link>
+
+            <Link
+              href="/my-snippets"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-[#c9d1d9] transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+              title="Мои сниппеты"
+            >
+              <History className="h-3.5 w-3.5 text-purple-400" />
+              <span className="hidden sm:inline">Мои сниппеты</span>
+              <span className="sm:hidden">Мои</span>
             </Link>
 
             <button

@@ -7,6 +7,7 @@ import {
   SAMPLE_SNIPPETS,
   SYNTAX_THEMES,
   TTL_OPTIONS,
+  TTL_SECONDS_MAP,
   type SyntaxThemeId,
 } from "@/lib/constants";
 import { formatByteSize, pluralizeRu } from "@/lib/format";
@@ -16,14 +17,20 @@ import {
   ArrowRight,
   Clock,
   Code2,
+  Copy,
+  Download,
   Eye,
   EyeOff,
   FileCode,
+  FileText,
   Flame,
+  FolderOpen,
   Loader2,
+  Lock,
   Palette,
   Sparkles,
   Trash2,
+  Upload,
   User,
   Wand2,
 } from "lucide-react";
@@ -55,6 +62,10 @@ export function SnippetCreator({
   const [author, setAuthor] = useState("");
   const [isUnlisted, setIsUnlisted] = useState(false);
   const [burnAfterRead, setBurnAfterRead] = useState(false);
+  const [password, setPassword] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragSuccess, setDragSuccess] = useState(false);
+  const [dragError, setDragError] = useState(false);
 
   const [mode, setMode] = useState<"write" | "preview">("write");
   const [theme, setTheme] = useState<SyntaxThemeId>("monokai");
@@ -109,6 +120,31 @@ export function SnippetCreator({
     }
   };
 
+  const handlePasteFromClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setContent(text);
+        if (!languageManuallyChosen) {
+          const detected = autoDetectLanguage(text);
+          if (detected) {
+            setLanguage(detected);
+          }
+        }
+        setError(null);
+      }
+    } catch (err) {
+      setError("Не удалось вставить из буфера обмена");
+    }
+  };
+
+  const handleClearEditor = () => {
+    setContent("");
+    setError(null);
+    setMode("write");
+    textareaRef.current?.focus();
+  };
+
   const handleInsertSample = () => {
     const sample =
       SAMPLE_SNIPPETS[language] ??
@@ -119,6 +155,223 @@ export function SnippetCreator({
     }
     setError(null);
     textareaRef.current?.focus();
+  };
+
+  // White list of allowed file extensions
+  const ALLOWED_EXTENSIONS = new Set([
+    // Text files
+    '.txt', '.md', '.csv', '.log', '.toml', '.ini', '.env',
+    // Web files
+    '.html', '.htm', '.css', '.scss', '.less', '.json', '.xml', '.yaml', '.yml',
+    // Source code files
+    '.js', '.jsx', '.ts', '.tsx', '.py', '.rb', '.cs', '.cpp', '.c', '.h', '.hpp',
+    '.java', '.kt', '.kts', '.go', '.rs', '.php', '.swift', '.dart', '.lua',
+    '.sql', '.sh', '.bash', '.zsh', '.ps1', '.bat', '.dockerfile', '.gitignore'
+  ]);
+
+  // Extension to language mapping
+  const EXTENSION_TO_LANGUAGE: Record<string, string> = {
+    '.txt': 'plaintext',
+    '.md': 'markdown',
+    '.csv': 'csv',
+    '.log': 'plaintext',
+    '.toml': 'toml',
+    '.ini': 'ini',
+    '.env': 'ini',
+    '.html': 'html',
+    '.htm': 'html',
+    '.css': 'css',
+    '.scss': 'scss',
+    '.less': 'less',
+    '.json': 'json',
+    '.xml': 'xml',
+    '.yaml': 'yaml',
+    '.yml': 'yaml',
+    '.js': 'javascript',
+    '.jsx': 'javascript',
+    '.ts': 'typescript',
+    '.tsx': 'typescript',
+    '.py': 'python',
+    '.rb': 'ruby',
+    '.cs': 'csharp',
+    '.cpp': 'cpp',
+    '.c': 'c',
+    '.h': 'c',
+    '.hpp': 'cpp',
+    '.java': 'java',
+    '.kt': 'kotlin',
+    '.kts': 'kotlin',
+    '.go': 'go',
+    '.rs': 'rust',
+    '.php': 'php',
+    '.swift': 'swift',
+    '.dart': 'dart',
+    '.lua': 'lua',
+    '.sql': 'sql',
+    '.sh': 'shell',
+    '.bash': 'shell',
+    '.zsh': 'shell',
+    '.ps1': 'powershell',
+    '.bat': 'batch',
+    '.dockerfile': 'dockerfile',
+    '.gitignore': 'gitignore'
+  };
+
+  const isFileAllowed = (fileName: string): boolean => {
+    const extension = '.' + fileName.split('.').pop()?.toLowerCase();
+    return ALLOWED_EXTENSIONS.has(extension);
+  };
+
+  const detectLanguageFromExtension = (fileName: string): string | null => {
+    const extension = '.' + fileName.split('.').pop()?.toLowerCase();
+    return EXTENSION_TO_LANGUAGE[extension] || null;
+  };
+
+  const isBinaryFile = async (file: File): Promise<boolean> => {
+    try {
+      const content = await file.text();
+      return content.includes('\u0000');
+    } catch {
+      return true;
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLTextAreaElement>) => {
+    e.preventDefault();
+    if (e.dataTransfer.types.includes('Files')) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLTextAreaElement>) => {
+    e.preventDefault();
+    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+      setIsDragging(false);
+    }
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLTextAreaElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+
+    const files = Array.from(e.dataTransfer.files);
+    
+    if (files.length > 0) {
+      const file = files[0];
+      
+      // Check file size (1MB limit)
+      if (file.size > 1 * 1024 * 1024) {
+        setDragError(true);
+        setError("Размер файла превышает 1 МБ");
+        setTimeout(() => {
+          setDragError(false);
+        }, 2000);
+        return;
+      }
+      
+      // Check if file is allowed by extension
+      if (!isFileAllowed(file.name)) {
+        setDragError(true);
+        setError("Поддерживаются только файлы с исходным кодом и текстовые файлы");
+        setTimeout(() => {
+          setDragError(false);
+        }, 2000);
+        return;
+      }
+      
+      // Check if file is binary
+      const isBinary = await isBinaryFile(file);
+      if (isBinary) {
+        setDragError(true);
+        setError("Бинарные файлы не поддерживаются");
+        setTimeout(() => {
+          setDragError(false);
+        }, 2000);
+        return;
+      }
+
+      // File is valid, show success animation
+      setDragSuccess(true);
+      
+      try {
+        const text = await file.text();
+        if (text) {
+          setContent(text);
+          setTitle(file.name);
+          const detected = detectLanguageFromExtension(file.name);
+          if (detected) {
+            setLanguage(detected);
+            setLanguageManuallyChosen(true);
+          }
+          setError(null);
+          
+          // Clear success animation after delay
+          setTimeout(() => {
+            setDragSuccess(false);
+          }, 500);
+        }
+      } catch (error) {
+        setDragError(true);
+        setError("Ошибка чтения файла");
+        setTimeout(() => {
+          setDragError(false);
+        }, 2000);
+      }
+    }
+  };
+
+  // Handle drag end on window
+  useEffect(() => {
+    const handleDragEnd = () => {
+      setIsDragging(false);
+    };
+    
+    window.addEventListener('dragend', handleDragEnd);
+    return () => {
+      window.removeEventListener('dragend', handleDragEnd);
+    };
+  }, []);
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      const file = files[0];
+      
+      // Check file size (1MB limit)
+      if (file.size > 1 * 1024 * 1024) {
+        setError("Размер файла превышает 1 МБ");
+        return;
+      }
+      
+      // Check if file is allowed by extension
+      if (!isFileAllowed(file.name)) {
+        setError("Поддерживаются только файлы с исходным кодом и текстовые файлы");
+        return;
+      }
+      
+      // Check if file is binary
+      const isBinary = await isBinaryFile(file);
+      if (isBinary) {
+        setError("Бинарные файлы не поддерживаются");
+        return;
+      }
+
+      try {
+        const text = await file.text();
+        if (text) {
+          setContent(text);
+          setTitle(file.name);
+          const detected = detectLanguageFromExtension(file.name);
+          if (detected) {
+            setLanguage(detected);
+            setLanguageManuallyChosen(true);
+          }
+          setError(null);
+        }
+      } catch (error) {
+        setError("Ошибка чтения файла");
+      }
+    }
   };
 
   const handleAutoDetect = () => {
@@ -156,6 +409,7 @@ export function SnippetCreator({
           title: title.trim(),
           isUnlisted: burnAfterRead ? true : isUnlisted,
           burnAfterRead,
+          password: password.trim() || null,
         }),
       });
 
@@ -165,6 +419,28 @@ export function SnippetCreator({
         setIsSubmitting(false);
         return;
       }
+
+      // Save to localStorage for history
+      const snippetMetadata = {
+        slug: data.slug,
+        title: title.trim() || data.slug,
+        language,
+        createdAt: Math.floor(Date.now() / 1000),
+        expiresAt: ttl === "on_read" ? Date.now() / 1000 + 24 * 60 * 60 : Date.now() / 1000 + TTL_SECONDS_MAP[ttl],
+        url: `/${data.slug}`,
+        deleteToken: data.deleteToken,
+      };
+
+      // Get existing snippets or create new array
+      const existingSnippets = JSON.parse(localStorage.getItem("duskdrop_my_snippets") || "[]");
+      
+      // Add new snippet and remove expired ones
+      const updatedSnippets = [
+        snippetMetadata,
+        ...existingSnippets.filter((s: any) => s.expiresAt > Date.now() / 1000)
+      ].slice(0, 50); // Keep last 50 snippets
+
+      localStorage.setItem("duskdrop_my_snippets", JSON.stringify(updatedSnippets));
 
       const query = data.burnAfterRead
         ? "?created=1&burn=1"
@@ -233,7 +509,35 @@ export function SnippetCreator({
       data-syntax-theme={theme}
     >
       {/* IDE Window Card */}
-      <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0f131a] shadow-[0_28px_70px_-16px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors focus-within:border-blue-500/45">
+      <div 
+        className={`overflow-hidden rounded-2xl border transition-all duration-200 ${
+          isDragging 
+            ? "border-blue-500/50 ring-2 ring-blue-500/30 scale-[1.005]" 
+            : dragSuccess
+            ? "border-emerald-500/50 ring-2 ring-emerald-500/30"
+            : dragError
+            ? "border-rose-500/50 ring-2 ring-rose-500/30 animate-shake"
+            : "border-white/[0.09]"
+        } bg-[#0f131a] shadow-[0_28px_70px_-16px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.06)]`}
+      >
+        {/* Drag and Drop Overlay */}
+        {isDragging && (
+          <div className="absolute inset-0 z-10 pointer-events-none transition-opacity duration-150">
+            <div className="flex items-center justify-center bg-black/40 backdrop-blur-md">
+              <div className="text-center pointer-events-none">
+                <div className="mb-4 flex justify-center">
+                  <Upload className="h-12 w-12 text-blue-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-white mb-2 pointer-events-none">
+                  Отпустите файл, чтобы загрузить код
+                </h3>
+                <p className="text-sm text-[#8b949e] pointer-events-none">
+                  Поддерживаются любые текстовые файлы с кодом
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
         {/* Top Window Chrome */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#151b24] px-4 py-2.5">
           {/* Left: macOS Dots + Filename Input */}
@@ -305,7 +609,7 @@ export function SnippetCreator({
               </select>
             </div>
 
-            {/* Sample / Clear Actions */}
+            {/* Sample / Paste / Clear Actions */}
             {!content ? (
               <button
                 type="button"
@@ -319,6 +623,15 @@ export function SnippetCreator({
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
+                  onClick={handlePasteFromClipboard}
+                  title="Вставить из буфера обмена"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-[#c9d1d9] transition hover:bg-white/[0.08] hover:text-white"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Вставить</span>
+                </button>
+                <button
+                  type="button"
                   onClick={handleAutoDetect}
                   title="Автоматически определить язык по коду"
                   className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-[#c9d1d9] transition hover:bg-white/[0.08]"
@@ -328,12 +641,7 @@ export function SnippetCreator({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setContent("");
-                    setError(null);
-                    setMode("write");
-                    textareaRef.current?.focus();
-                  }}
+                  onClick={handleClearEditor}
                   title="Очистить редактор"
                   className="inline-flex items-center rounded-lg border border-white/[0.08] bg-white/[0.03] p-1.5 text-[#8b949e] transition hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300"
                 >
@@ -341,6 +649,25 @@ export function SnippetCreator({
                 </button>
               </div>
             )}
+
+            {/* File Upload Button */}
+            <div className="relative">
+              <input
+                type="file"
+                id="file-upload"
+                accept=".txt,.md,.csv,.log,.toml,.ini,.env,.html,.htm,.css,.scss,.less,.json,.xml,.yaml,.yml,.js,.jsx,.ts,.tsx,.py,.rb,.cs,.cpp,.c,.h,.hpp,.java,.kt,.kts,.go,.rs,.php,.swift,.dart,.lua,.sql,.sh,.bash,.zsh,.ps1,.bat,.dockerfile,.gitignore"
+                onChange={handleFileSelect}
+                className="hidden"
+              />
+              <label
+                htmlFor="file-upload"
+                className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-[#c9d1d9] transition hover:bg-white/[0.08] hover:text-white cursor-pointer"
+                title="Загрузить файл"
+              >
+                <FolderOpen className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Файл</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -377,12 +704,17 @@ export function SnippetCreator({
                   }
                 }
               }}
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
               onScroll={handleScrollSync}
               onKeyDown={handleKeyDown}
               placeholder="Вставьте код сюда… (Tab — отступ, Ctrl+Enter — получить ссылку)"
               spellCheck={false}
               autoFocus
-              className="h-full w-full flex-1 resize-none bg-transparent px-4 py-4 font-mono-code text-[13.5px] leading-[1.65] text-[#e6edf3] placeholder-[#525b68] focus:outline-none"
+              className={`h-full w-full flex-1 resize-none bg-transparent px-4 py-4 font-mono-code text-[13.5px] leading-[1.65] text-[#e6edf3] placeholder-[#525b68] focus:outline-none ${
+                isDragging ? 'border-2 border-blue-500/50' : ''
+              }`}
             />
           </div>
         ) : (
@@ -426,7 +758,7 @@ export function SnippetCreator({
             <span>{formatByteSize(content)}</span>
           </div>
 
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="flex items-center gap-2 sm:flex">
             <kbd className="rounded border border-white/12 bg-white/[0.04] px-1.5 py-0.5 font-mono-code text-[10.5px] text-[#c9d1d9]">
               Tab
             </kbd>
@@ -436,6 +768,21 @@ export function SnippetCreator({
               Ctrl + Enter
             </kbd>
             <span>получить ссылку</span>
+          </div>
+
+          {/* Word Wrap Toggle */}
+          <div className="flex items-center gap-2">
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={false}
+                onChange={(e) => console.log("Word wrap toggled", e.target.checked)}
+                className="sr-only"
+              />
+              <span className="text-xs text-[#8b949e]">
+                Перенос строк
+              </span>
+            </label>
           </div>
         </div>
       </div>
@@ -489,7 +836,13 @@ export function SnippetCreator({
             <select
               name="ttl"
               value={ttl}
-              onChange={(e) => setTtl(e.target.value)}
+              onChange={(e) => {
+                const newTtl = e.target.value;
+                setTtl(newTtl);
+                if (newTtl === "on_read") {
+                  setBurnAfterRead(true);
+                }
+              }}
               className="w-full cursor-pointer rounded-xl border border-white/10 bg-[#151b24] px-3.5 py-2.5 text-sm font-medium text-[#e6edf3] transition hover:border-white/20 focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20 focus:outline-none"
             >
               {TTL_OPTIONS.map((opt) => (
@@ -513,6 +866,23 @@ export function SnippetCreator({
               onChange={(e) => setAuthor(e.target.value)}
               placeholder="Ваше имя (необязательно)"
               maxLength={60}
+              className="w-full rounded-xl border border-white/10 bg-[#151b24] px-3.5 py-2.5 text-sm text-[#e6edf3] placeholder-[#5c6573] transition hover:border-white/20 focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20 focus:outline-none"
+            />
+          </div>
+
+          {/* Password Input */}
+          <div className="sm:col-span-2 lg:col-span-3">
+            <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#8b949e] uppercase">
+              <Lock className="h-3.5 w-3.5 text-yellow-400" />
+              Пароль (необязательно)
+            </label>
+            <input
+              type="password"
+              name="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Защитить паролем"
+              maxLength={100}
               className="w-full rounded-xl border border-white/10 bg-[#151b24] px-3.5 py-2.5 text-sm text-[#e6edf3] placeholder-[#5c6573] transition hover:border-white/20 focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20 focus:outline-none"
             />
           </div>
@@ -566,13 +936,15 @@ export function SnippetCreator({
               }`}
             >
               <Flame className="h-3.5 w-3.5" />
-              <span>Одноразовая ссылка (сжечь после чтения)</span>
+              <span>Одноразовая ссылка</span>
             </button>
           </div>
 
           <span className="text-xs text-[#6e7681]">
             {burnAfterRead
-              ? "Сниппет удалится сразу после первого открытия получателем"
+              ? ttl === "on_read"
+                ? "Сниппет удалится сразу после первого открытия"
+                : "Сниппет удалится после первого открытия или через выбранный срок"
               : "Автоматическое удаление из БД по истечении выбранного срока"}
           </span>
         </div>

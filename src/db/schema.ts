@@ -16,6 +16,8 @@ export const snippets = sqliteTable("snippets", {
   isUnlisted: integer("is_unlisted", { mode: "boolean" }).notNull().default(false),
   burnAfterRead: integer("burn_after_read", { mode: "boolean" }).notNull().default(false),
   burned: integer("burned", { mode: "boolean" }).notNull().default(false),
+  password: text("password"),
+  deleteToken: text("delete_token").unique(),
   views: integer("views").notNull().default(0),
   createdAt: real("created_at").notNull(),
   expiresAt: real("expires_at").notNull(),

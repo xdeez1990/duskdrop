@@ -1,4 +1,5 @@
 import SplashScreen from "@/components/SplashScreen";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
@@ -35,15 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
           {children}
         </main>
-        <footer className="border-t border-white/[0.07] bg-[#090b10]/70 py-5 text-center text-xs text-[#6e7681]">
-          <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
-            <span>
-              <strong className="font-semibold text-[#8b949e]">Duskdrop</strong> —
-              быстрый обмен кодом с подсветкой синтаксиса
-            </span>
-            <span>Код исчезает автоматически по истечении срока жизни ссылки</span>
-          </div>
-        </footer>
+        <Footer />
       </body>
     </html>
   );

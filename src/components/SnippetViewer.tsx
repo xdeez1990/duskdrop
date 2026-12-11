@@ -20,11 +20,14 @@ import {
   Eye,
   Flame,
   GitFork,
+  Image as ImageIcon,
   Link2,
   Loader2,
+  Lock,
   Palette,
   ShieldAlert,
   Sparkles,
+  Trash2,
   User,
   WrapText,
 } from "lucide-react";
@@ -67,6 +70,9 @@ export function SnippetViewer({
 
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [deleteToken, setDeleteToken] = useState<string | null>(null);
 
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [lineRange, setLineRange] = useState<[number, number] | null>(null);
@@ -223,6 +229,106 @@ export function SnippetViewer({
     }
   };
 
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordError(null);
+
+    try {
+      const res = await fetch(`/api/snippets/${slug}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setPasswordError(data.error || "Неверный пароль");
+        return;
+      }
+
+      setContent(data.snippet.content);
+      setHighlightedLines(data.snippet.highlightedLines || []);
+      setDeleteToken(data.snippet.deleteToken || null);
+    } catch {
+      setPasswordError("Ошибка соединения с сервером");
+    }
+  };
+
+  const handleDeleteSnippet = async () => {
+    if (!deleteToken) return;
+    
+    try {
+      const res = await fetch(`/api/snippets/${slug}/delete?token=${deleteToken}`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        alert("Не удалось удалить сниппет");
+        return;
+      }
+
+      alert("Сниппет удален");
+      window.location.href = "/";
+    } catch {
+      alert("Ошибка при удалении сниппета");
+    }
+  };
+
+  const handleFormatCode = () => {
+    if (!content) return;
+    
+    // Simple auto-indent for popular languages
+    const lines = content.split('\n');
+    const trimmedLines = lines.map((line, index) => {
+      // Remove leading/trailing whitespace
+      let trimmed = line.trim();
+      
+      // Auto-indent based on language
+      if (language === 'python' || language === 'py') {
+        // Python uses spaces for indentation
+        const indent = '  '.repeat(Math.max(0, (line.length - line.trimStart().length) / 2));
+        return indent + trimmed;
+      } else if (language === 'javascript' || language === 'typescript' || language === 'js' || language === 'ts') {
+        // JS/TS uses spaces for indentation
+        const indent = '  '.repeat(Math.max(0, (line.length - line.trimStart().length) / 2));
+        return indent + trimmed;
+      } else if (language === 'java' || language === 'cpp' || language === 'c') {
+        // Java/C++ uses spaces for indentation
+        const indent = '  '.repeat(Math.max(0, (line.length - line.trimStart().length) / 2));
+        return indent + trimmed;
+      } else {
+        // Default: preserve original indentation
+        return line;
+      }
+    });
+    
+    setContent(trimmedLines.join('\n'));
+  };
+
+  const handleSaveAsImage = async () => {
+    const element = document.querySelector('.syntax-surface') as HTMLElement;
+    if (!element) return;
+
+    try {
+      // @ts-ignore
+      const html2canvas = (await import('html2canvas')).default;
+      
+      const canvas = await html2canvas(element, {
+        backgroundColor: '#0f131a',
+        scale: 2,
+        useCORS: true,
+        logging: false,
+      });
+
+      const link = document.createElement('a');
+      link.download = `${displayFilename}.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+    } catch (error) {
+      console.error('Error saving as image:', error);
+      alert('Не удалось сохранить изображение');
+    }
+  };
+
   const lineCount = highlightedLines.length;
 
   return (
@@ -347,6 +453,67 @@ export function SnippetViewer({
           </>
         )}
       </div>
+
+      {/* Password Protected Screen */}
+      {content === null && password && (
+        <div className="rounded-2xl border border-yellow-500/30 bg-gradient-to-b from-yellow-500/[0.08] to-[#0f131a] p-6 text-center shadow-[0_24px_60px_-16px_rgba(0,0,0,0.75)]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-yellow-400/30 bg-yellow-500/15 text-yellow-300 shadow-[0_0_30px_rgba(245,158,11,0.2)]">
+            <Lock className="h-6 w-6" />
+          </div>
+          
+          <h2 className="text-lg font-bold text-white">
+            Этот сниппет защищен паролем
+          </h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#8b949e]">
+            Введите пароль, чтобы просмотреть содержимое сниппета
+          </p>
+
+          {passwordError && (
+            <div className="mx-auto mt-4 flex max-w-md items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
+              <span>{passwordError}</span>
+            </div>
+          )}
+
+          <form onSubmit={handlePasswordSubmit} className="mt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Введите пароль"
+                className="flex-1 rounded-xl border border-white/10 bg-[#151b24] px-4 py-2.5 text-sm text-[#e6edf3] placeholder-[#5c6573] transition hover:border-white/20 focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20 focus:outline-none"
+                autoFocus
+              />
+              <button
+                type="submit"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-500/35 bg-blue-500/15 px-5 py-2.5 text-sm font-semibold text-blue-200 transition hover:bg-blue-500/25 hover:text-white"
+              >
+                Открыть
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Token Actions */}
+      {deleteToken && (
+        <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm text-green-300">
+              <Trash2 className="h-4 w-4 inline mr-1" />
+              Авторские права: вы можете удалить этот сниппет
+            </span>
+            <button
+              onClick={handleDeleteSnippet}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/25"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Удалить
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Burn-After-Read Vault Screen (if not revealed yet) */}
       {burnAfterRead && content === null ? (
@@ -493,6 +660,17 @@ export function SnippetViewer({
                 <span className="hidden md:inline">Перенос</span>
               </button>
 
+              {/* Format Code */}
+              <button
+                type="button"
+                onClick={handleFormatCode}
+                title="Автоформатирование кода"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-[#c9d1d9] transition hover:bg-white/[0.08] hover:text-white"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-purple-400" />
+                <span className="hidden md:inline">Формат</span>
+              </button>
+
               {!burnAfterRead && (
                 <>
                   {/* Fork Link */}
@@ -528,6 +706,17 @@ export function SnippetViewer({
               >
                 <Download className="h-3.5 w-3.5 text-[#8b949e]" />
                 <span className="hidden lg:inline">Скачать</span>
+              </button>
+
+              {/* Save as Image */}
+              <button
+                type="button"
+                onClick={handleSaveAsImage}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-[#c9d1d9] transition hover:bg-white/[0.08] hover:text-white"
+                title="Сохранить как картинку"
+              >
+                <ImageIcon className="h-3.5 w-3.5 text-[#8b949e]" />
+                <span className="hidden xl:inline">Картинка</span>
               </button>
 
               {/* Copy Code Primary Action */}
@@ -571,7 +760,7 @@ export function SnippetViewer({
                       key={lineNum}
                       id={`L${lineNum}`}
                       className={`code-row ${
-                        isHighlighted ? "is-highlighted" : ""
+                        isHighlighted ? "is-highlighted bg-blue-500/20" : ""
                       }`}
                     >
                       <td className="w-[1%] min-w-[52px] select-none border-r border-white/[0.06] pr-3.5 pl-3 text-right align-top">
@@ -579,7 +768,9 @@ export function SnippetViewer({
                           type="button"
                           onClick={(e) => handleLineClick(lineNum, e)}
                           title="Нажмите для ссылки на строку (Shift+клик — диапазон)"
-                          className="line-num-btn syntax-gutter w-full cursor-pointer text-right tabular-nums transition hover:text-[#e6edf3]"
+                          className={`line-num-btn syntax-gutter w-full cursor-pointer text-right tabular-nums transition hover:text-[#e6edf3] ${
+                            isHighlighted ? "text-blue-400 bg-blue-500/20" : ""
+                          }`}
                         >
                           {lineNum}
                         </button>
@@ -589,6 +780,8 @@ export function SnippetViewer({
                           wordWrap
                             ? "break-words whitespace-pre-wrap"
                             : "whitespace-pre"
+                        } ${
+                          isHighlighted ? "bg-blue-500/20" : ""
                         }`}
                         dangerouslySetInnerHTML={{
                           __html: lineHtml || " ",
