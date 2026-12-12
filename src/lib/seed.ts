@@ -143,8 +143,8 @@ export async function getRecentPublicSnippets(limit: number = 8): Promise<Array<
     
     return result.map(item => ({
       ...item,
-      createdAt: Math.floor((item.createdAt as unknown as Date).getTime() / 1000),
-      expiresAt: Math.floor((item.expiresAt as unknown as Date).getTime() / 1000)
+      createdAt: Math.floor(Number(item.createdAt) / 1000),
+      expiresAt: Math.floor(Number(item.expiresAt) / 1000)
     }));
   } catch (err) {
     console.error("Failed to get recent snippets:", err);
@@ -199,8 +199,8 @@ end`,
           burnAfterRead: false,
           burned: false,
           views: 18,
-          createdAt: new Date(now),
-          expiresAt: new Date(now + oneWeekInSeconds * 1000),
+          createdAt: Math.floor(now / 1000),
+          expiresAt: Math.floor((now + oneWeekInSeconds * 1000) / 1000),
         },
         {
           slug: "py9m4q",
@@ -241,8 +241,8 @@ class TTLCache(Generic[K, V]):
           burnAfterRead: false,
           burned: false,
           views: 11,
-          createdAt: new Date(now - 14 * 60 * 1000),
-          expiresAt: new Date(now + oneWeekInSeconds * 1000),
+          createdAt: Math.floor((now - 14 * 60 * 1000) / 1000),
+          expiresAt: Math.floor((now + oneWeekInSeconds * 1000) / 1000),
         },
         {
           slug: "sq4n8v",
@@ -271,8 +271,8 @@ ORDER BY snippets_total DESC, total_views DESC;`,
           burnAfterRead: false,
           burned: false,
           views: 7,
-          createdAt: new Date(now - 4 * 60 * 1000),
-          expiresAt: new Date(now + oneWeekInSeconds * 1000),
+          createdAt: Math.floor((now - 4 * 60 * 1000) / 1000),
+          expiresAt: Math.floor((now + oneWeekInSeconds * 1000) / 1000),
         },
       ]);
     }

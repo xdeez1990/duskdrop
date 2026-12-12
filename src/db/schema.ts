@@ -17,9 +17,11 @@ export const snippets = sqliteTable("snippets", {
   burned: integer("burned", { mode: "boolean" }).notNull().default(false),
   password: text("password"),
   deleteToken: text("delete_token").unique(),
+  editToken: text("edit_token").unique(),                          // ← добавлено
+  editTokenExpiresAt: integer("edit_token_expires_at"),            // ← добавлено
   views: integer("views").notNull().default(0),
-  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  createdAt: integer("created_at").notNull(),                      // ← убран mode: "timestamp"
+  expiresAt: integer("expires_at").notNull(),                      // ← убран mode: "timestamp"
 });
 
 export type Snippet = typeof snippets.$inferSelect;

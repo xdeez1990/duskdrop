@@ -71,6 +71,7 @@ export function SnippetCreator({
   const [theme, setTheme] = useState<SyntaxThemeId>("monokai");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [wordWrap, setWordWrap] = useState(false);
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem(
@@ -413,22 +414,32 @@ export function SnippetCreator({
         }),
       });
 
-      const data = await res.json();
+     const data = (await res.json()) as {
+  ok?: boolean;
+  slug?: string;
+  error?: string;
+  deleteToken?: string;
+  editToken?: string;
+  delete_token?: string;
+  edit_token?: string;
+};
+
+
       if (!res.ok || !data.ok) {
-        setError(data.error || "Не удалось создать ссылку.");
+        setError((data as any).error || "Не удалось создать ссылку.");
         setIsSubmitting(false);
         return;
       }
 
       // Save to localStorage for history
       const snippetMetadata = {
-        slug: data.slug,
-        title: title.trim() || data.slug,
+        slug: (data as any).slug,
+        title: title.trim() || (data as any).slug,
         language,
         createdAt: Math.floor(Date.now() / 1000),
         expiresAt: ttl === "on_read" ? Date.now() / 1000 + 24 * 60 * 60 : Date.now() / 1000 + TTL_SECONDS_MAP[ttl],
-        url: `/${data.slug}`,
-        deleteToken: data.deleteToken,
+        url: `/${(data as any).slug}`,
+        deleteToken: (data as any).deleteToken,
       };
 
       // Get existing snippets or create new array
@@ -442,10 +453,10 @@ export function SnippetCreator({
 
       localStorage.setItem("duskdrop_my_snippets", JSON.stringify(updatedSnippets));
 
-      const query = data.burnAfterRead
+      const query = (data as any).burnAfterRead
         ? "?created=1&burn=1"
         : "?created=1";
-      router.push(`/${data.slug}${query}`);
+      router.push(`/${(data as any).slug}${query}`);
     } catch {
       setError("Сетевая ошибка при сохранении. Попробуйте ещё раз.");
       setIsSubmitting(false);
@@ -775,8 +786,8 @@ export function SnippetCreator({
             <label className="flex items-center gap-1.5 cursor-pointer">
               <input
                 type="checkbox"
-                checked={false}
-                onChange={(e) => console.log("Word wrap toggled", e.target.checked)}
+                checked={wordWrap}
+                onChange={(e) => setWordWrap(e.target.checked)}
                 className="sr-only"
               />
               <span className="text-xs text-[#8b949e]">

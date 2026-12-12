@@ -25,7 +25,7 @@ export async function POST(
     );
   }
 
-  if (new Date(item.expiresAt).getTime() < Date.now() || item.burned) {
+  if ((item.expiresAt as unknown as number) * 1000 < Date.now() || item.burned) {
     await db.delete(snippets).where(eq(snippets.slug, slug));
     return NextResponse.json(
       { ok: false, error: "Срок жизни ссылки истёк." },

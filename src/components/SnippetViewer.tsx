@@ -34,6 +34,36 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+// ============================================================
+// ТИПЫ ДЛЯ ОТВЕТОВ API
+// ============================================================
+
+/** Универсальная обёртка ответа Duskdrop API */
+interface ApiResponse<T> {
+  ok: boolean;
+  data?: T;
+  error?: string;
+}
+
+/** Ответ для reveal (burn-after-read) */
+interface RevealData {
+  content: string;
+  highlightedLines: string[];
+}
+
+/** Ответ для password-protected snippet */
+interface PasswordResponse {
+  snippet: {
+    content: string;
+    highlightedLines?: string[];
+    deleteToken?: string | null;
+  };
+}
+
+// ============================================================
+// КОМПОНЕНТ SNIPPET VIEWER
+// ============================================================
+
 interface SnippetViewerProps {
   slug: string;
   title: string | null;
@@ -87,6 +117,11 @@ export function SnippetViewer({
   const [wasBurnedJustNow, setWasBurnedJustNow] = useState(false);
 
   useEffect(() => {
+    // Determine origin once on mount
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+
     const handleThemeChange = (next: SyntaxThemeId) => {
       setTheme(next);
       window.localStorage.setItem("duskdrop_syntax_theme", next);
@@ -210,8 +245,9 @@ export function SnippetViewer({
       const res = await fetch(`/api/snippets/${slug}/reveal`, {
         method: "POST",
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
+      const data = (await res.json()) as ApiResponse<RevealData>;
+
+      if (!res.ok || !data.ok || !data.data) {
         setRevealError(
           data.error || "Ссылка уже была открыта или срок её жизни истёк."
         );
@@ -219,8 +255,8 @@ export function SnippetViewer({
         return;
       }
 
-      setContent(data.content);
-      setHighlightedLines(data.highlightedLines);
+      setContent(data.data.content);
+      setHighlightedLines(data.data.highlightedLines);
       setWasBurnedJustNow(true);
       setIsRevealing(false);
     } catch {
@@ -239,15 +275,16 @@ export function SnippetViewer({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
+      const data = (await res.json()) as ApiResponse<PasswordResponse>;
+
+      if (!res.ok || !data.ok || !data.data) {
         setPasswordError(data.error || "Неверный пароль");
         return;
       }
 
-      setContent(data.snippet.content);
-      setHighlightedLines(data.snippet.highlightedLines || []);
-      setDeleteToken(data.snippet.deleteToken || null);
+      setContent(data.data.snippet.content);
+      setHighlightedLines(data.data.snippet.highlightedLines || []);
+      setDeleteToken(data.data.snippet.deleteToken || null);
     } catch {
       setPasswordError("Ошибка соединения с сервером");
     }
@@ -255,18 +292,20 @@ export function SnippetViewer({
 
   const handleDeleteSnippet = async () => {
     if (!deleteToken) return;
-    
+
     try {
-      const res = await fetch(`/api/snippets/${slug}/delete?token=${deleteToken}`, {
-        method: "POST",
-      });
-      const data = await res.json();
+      const res = await fetch(
+        `/api/snippets/${slug}/delete?token=${encodeURIComponent(deleteToken)}`,
+        { method: "POST" }
+      );
+      const data = (await res.json()) as ApiResponse<null>;
+
       if (!res.ok || !data.ok) {
-        alert("Не удалось удалить сниппет");
+        alert(data.error || "Не удалось удалить сниппет");
         return;
       }
 
-      alert("Сниппет удален");
+      alert("Сниппет удалён");
       window.location.href = "/";
     } catch {
       alert("Ошибка при удалении сниппета");
@@ -275,57 +314,57 @@ export function SnippetViewer({
 
   const handleFormatCode = () => {
     if (!content) return;
-    
+
     // Simple auto-indent for popular languages
-    const lines = content.split('\n');
-    const trimmedLines = lines.map((line, index) => {
-      // Remove leading/trailing whitespace
-      let trimmed = line.trim();
-      
-      // Auto-indent based on language
-      if (language === 'python' || language === 'py') {
-        // Python uses spaces for indentation
-        const indent = '  '.repeat(Math.max(0, (line.length - line.trimStart().length) / 2));
-        return indent + trimmed;
-      } else if (language === 'javascript' || language === 'typescript' || language === 'js' || language === 'ts') {
-        // JS/TS uses spaces for indentation
-        const indent = '  '.repeat(Math.max(0, (line.length - line.trimStart().length) / 2));
-        return indent + trimmed;
-      } else if (language === 'java' || language === 'cpp' || language === 'c') {
-        // Java/C++ uses spaces for indentation
-        const indent = '  '.repeat(Math.max(0, (line.length - line.trimStart().length) / 2));
-        return indent + trimmed;
-      } else {
-        // Default: preserve original indentation
-        return line;
+    const lines = content.split("\n");
+    const formattedLines = lines.map((line) => {
+      const trimmed = line.trim();
+
+      if (
+        language === "python" ||
+        language === "py" ||
+        language === "javascript" ||
+        language === "typescript" ||
+        language === "js" ||
+        language === "ts" ||
+        language === "java" ||
+        language === "cpp" ||
+        language === "c"
+      ) {
+        // Preserve relative indentation by counting original leading spaces/tabs
+        const originalIndent = line.length - line.trimStart().length;
+        const normalizedIndent = Math.floor(originalIndent / 2) * 2;
+        return " ".repeat(normalizedIndent) + trimmed;
       }
+
+      return line;
     });
-    
-    setContent(trimmedLines.join('\n'));
+
+    setContent(formattedLines.join("\n"));
   };
 
   const handleSaveAsImage = async () => {
-    const element = document.querySelector('.syntax-surface') as HTMLElement;
+    const element = document.querySelector(".syntax-surface") as HTMLElement;
     if (!element) return;
 
     try {
-      // @ts-ignore
-      const html2canvas = (await import('html2canvas')).default;
-      
+      const html2canvasModule = await import("html2canvas");
+      const html2canvas = html2canvasModule.default;
+
       const canvas = await html2canvas(element, {
-        backgroundColor: '#0f131a',
+        backgroundColor: "#0f131a",
         scale: 2,
         useCORS: true,
         logging: false,
       });
 
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.download = `${displayFilename}.png`;
       link.href = canvas.toDataURL();
       link.click();
     } catch (error) {
-      console.error('Error saving as image:', error);
-      alert('Не удалось сохранить изображение');
+      console.error("Error saving as image:", error);
+      alert("Не удалось сохранить изображение");
     }
   };
 
@@ -426,7 +465,8 @@ export function SnippetViewer({
             <span className="text-white/20">·</span>
             <span className="inline-flex items-center gap-1 text-[#c9d1d9]">
               <User className="h-3.5 w-3.5 text-[#8b949e]" />
-              автор: <strong className="font-semibold text-white">{author}</strong>
+              автор:{" "}
+              <strong className="font-semibold text-white">{author}</strong>
             </span>
           </>
         )}
@@ -455,14 +495,14 @@ export function SnippetViewer({
       </div>
 
       {/* Password Protected Screen */}
-      {content === null && password && (
+      {content === null && !burnAfterRead && (
         <div className="rounded-2xl border border-yellow-500/30 bg-gradient-to-b from-yellow-500/[0.08] to-[#0f131a] p-6 text-center shadow-[0_24px_60px_-16px_rgba(0,0,0,0.75)]">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-yellow-400/30 bg-yellow-500/15 text-yellow-300 shadow-[0_0_30px_rgba(245,158,11,0.2)]">
             <Lock className="h-6 w-6" />
           </div>
-          
+
           <h2 className="text-lg font-bold text-white">
-            Этот сниппет защищен паролем
+            Этот сниппет защищён паролем
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#8b949e]">
             Введите пароль, чтобы просмотреть содержимое сниппета
@@ -501,7 +541,7 @@ export function SnippetViewer({
         <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm text-green-300">
-              <Trash2 className="h-4 w-4 inline mr-1" />
+              <Trash2 className="mr-1 inline h-4 w-4" />
               Авторские права: вы можете удалить этот сниппет
             </span>
             <button
@@ -540,7 +580,9 @@ export function SnippetViewer({
                   className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500"
                 >
                   <Copy className="h-4 w-4" />
-                  {copiedLink ? "Ссылка скопирована!" : "Скопировать одноразовую ссылку"}
+                  {copiedLink
+                    ? "Ссылка скопирована!"
+                    : "Скопировать одноразовую ссылку"}
                 </button>
                 <button
                   type="button"
@@ -780,11 +822,9 @@ export function SnippetViewer({
                           wordWrap
                             ? "break-words whitespace-pre-wrap"
                             : "whitespace-pre"
-                        } ${
-                          isHighlighted ? "bg-blue-500/20" : ""
-                        }`}
+                        } ${isHighlighted ? "bg-blue-500/20" : ""}`}
                         dangerouslySetInnerHTML={{
-                          __html: lineHtml || " ",
+                          __html: lineHtml || "&nbsp;",
                         }}
                       />
                     </tr>

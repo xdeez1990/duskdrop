@@ -1,67 +1,77 @@
+// src/app/[slug]/page.tsx
 import { SnippetViewer } from "@/components/SnippetViewer";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { snippets } from "@/db/schema";
 import { getLanguageConfig } from "@/lib/constants";
 import { highlightCodeToLines } from "@/lib/highlight";
-import { ensureSeeded } from "@/lib/seed";
 import { eq, sql } from "drizzle-orm";
 import { ArrowLeft, Clock, FileQuestion, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-interface SnippetPageProps {
+interface PageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ created?: string; burn?: string }>;
 }
 
+function toUnixSeconds(value: number | Date): number {
+  if (value instanceof Date) return Math.floor(value.getTime() / 1000);
+  return value > 1e11 ? Math.floor(value / 1000) : Math.floor(value);
+}
+
+function toIso(value: number | Date): string {
+  return new Date(toUnixSeconds(value) * 1000).toISOString();
+}
+
 export async function generateMetadata({
   params,
-}: SnippetPageProps): Promise<Metadata> {
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  await ensureSeeded();
 
-  const [item] = await db
-    .select({
-      title: snippets.title,
-      language: snippets.language,
-      expiresAt: snippets.expiresAt,
-      burned: snippets.burned,
-    })
+  if (slug.includes(".")) {
+    return { title: "Duskdrop" };
+  }
+
+  const db = getDb();
+
+  const rows = await db
+    .select()
     .from(snippets)
-    .where(eq(snippets.slug, slug))
-    .limit(1);
+    .where(eq(snippets.slug, slug));
 
-  if (!item || item.burned || (item.expiresAt as unknown as number) < Date.now() / 1000) {
-    return {
-      title: "Ссылка недоступна — Duskdrop",
-    };
+  const item = rows[0];
+
+  if (!item || item.burned || toUnixSeconds(item.expiresAt) < Date.now() / 1000) {
+    return { title: "Ссылка недоступна — Duskdrop" };
   }
 
   const lang = getLanguageConfig(item.language);
   const name = item.title || `snip-${slug}.${lang.ext}`;
-  return {
-    title: `${name} (${lang.label}) — Duskdrop`,
-  };
+  return { title: `${name} (${lang.label}) — Duskdrop` };
 }
 
-export default async function SnippetShowPage({
-  params,
-  searchParams,
-}: SnippetPageProps) {
-  const { slug } = await params;
-  const sp = await searchParams;
+export default async function SnippetShowPage(props: PageProps) {
+  const { slug } = await props.params;
+
+  if (slug.includes(".")) {
+    notFound();
+  }
+
+  const sp = await props.searchParams;
   const justCreated = sp.created === "1";
   const now = Date.now() / 1000;
 
-  await ensureSeeded();
+  const db = getDb();
 
-  const [item] = await db
+  const rows = await db
     .select()
     .from(snippets)
-    .where(eq(snippets.slug, slug))
-    .limit(1);
+    .where(eq(snippets.slug, slug));
+
+  const item = rows[0];
 
   if (!item) {
     return (
@@ -90,8 +100,7 @@ export default async function SnippetShowPage({
     );
   }
 
-  // Check expiration
-  if ((item.expiresAt as unknown as number) < now || item.burned) {
+  if (toUnixSeconds(item.expiresAt) < now || item.burned) {
     await db.delete(snippets).where(eq(snippets.slug, slug));
 
     return (
@@ -122,7 +131,6 @@ export default async function SnippetShowPage({
     );
   }
 
-  // Handle Burn-After-Read without exposing content on initial SSR
   if (item.burnAfterRead) {
     return (
       <div className="space-y-4">
@@ -135,15 +143,14 @@ export default async function SnippetShowPage({
             На главную
           </Link>
         </div>
-
         <SnippetViewer
           slug={item.slug}
           title={item.title}
           language={item.language}
           author={item.author}
           views={item.views}
-          createdAtIso={new Date(item.createdAt).toISOString()}
-          expiresAtIso={new Date(item.expiresAt).toISOString()}
+          createdAtIso={toIso(item.createdAt)}
+          expiresAtIso={toIso(item.expiresAt)}
           burnAfterRead={true}
           justCreated={justCreated}
           initialContent={null}
@@ -153,12 +160,10 @@ export default async function SnippetShowPage({
     );
   }
 
-  // Increment view count for regular snippets
-  const [updated] = await db
+  await db
     .update(snippets)
     .set({ views: sql`${snippets.views} + 1` })
-    .where(eq(snippets.slug, slug))
-    .returning({ views: snippets.views });
+    .where(eq(snippets.slug, slug));
 
   const highlightedLines = highlightCodeToLines(item.content, item.language);
 
@@ -173,15 +178,14 @@ export default async function SnippetShowPage({
           На главную
         </Link>
       </div>
-
       <SnippetViewer
         slug={item.slug}
         title={item.title}
         language={item.language}
         author={item.author}
-        views={updated?.views ?? item.views + 1}
-        createdAtIso={new Date(item.createdAt).toISOString()}
-        expiresAtIso={new Date(item.expiresAt).toISOString()}
+        views={item.views + 1}
+        createdAtIso={toIso(item.createdAt)}
+        expiresAtIso={toIso(item.expiresAt)}
         burnAfterRead={false}
         justCreated={justCreated}
         initialContent={item.content}

@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     let password = "";
 
     if (contentType.includes("application/json")) {
-      const body = await request.json();
+      const body = await (request.json() as { content?: string; language?: string; ttl?: string; author?: string; title?: string; isUnlisted?: boolean; burnAfterRead?: boolean; password?: string; });
       content = String(body.content ?? "");
       language = String(body.language ?? "plaintext").toLowerCase();
       ttl = String(body.ttl ?? "1d");
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
     const deleteToken = crypto.randomUUID();
 
     const now = Date.now();
-    const expiresAtTimestamp = ttl === "on_read" ? null : Math.floor(now / 1000) + ttlSeconds;
+    const expiresAtTimestamp = ttl === "on_read" ? Math.floor(now / 1000) + 24 * 60 * 60 : Math.floor(now / 1000) + ttlSeconds;
 
     const [inserted] = await db
       .insert(snippets)
@@ -118,8 +118,8 @@ export async function POST(request: Request) {
         password: password ? password.slice(0, 100) : null,
         deleteToken,
         views: 0,
-        createdAt: new Date(now),
-        expiresAt: expiresAtTimestamp ? new Date(expiresAtTimestamp * 1000) : new Date(now + ttlSeconds * 1000),
+        createdAt: Math.floor(now / 1000),
+        expiresAt: expiresAtTimestamp ? expiresAtTimestamp : Math.floor(now / 1000) + ttlSeconds,
       })
       .returning();
 

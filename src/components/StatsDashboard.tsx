@@ -19,6 +19,13 @@ interface StatsData {
   topViewed: Array<{ id: number; slug: string; title: string | null; language: string; views: number; createdAt: string }>;
 }
 
+// ✅ Обёртка ответа API — вот чего не хватало
+interface ApiResponse<T> {
+  ok: boolean;
+  data: T;
+  error?: string;
+}
+
 export function StatsDashboard() {
   const [stats, setStats] = useState<StatsData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,13 +34,13 @@ export function StatsDashboard() {
   const fetchStats = useCallback(async () => {
     try {
       const res = await fetch("/api/stats");
-      const data = await res.json();
-      
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to load stats");
+      const json = (await res.json()) as ApiResponse<StatsData>; // ✅ приводим тип
+
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || "Failed to load stats");
       }
-      
-      setStats(data.data);
+
+      setStats(json.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
@@ -75,30 +82,10 @@ export function StatsDashboard() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          icon={<Code className="h-5 w-5" />}
-          title="Всего сниппетов"
-          value={stats.overview.totalSnippets}
-          color="text-blue-400"
-        />
-        <StatCard
-          icon={<Eye className="h-5 w-5" />}
-          title="Просмотры"
-          value={stats.overview.totalViews}
-          color="text-green-400"
-        />
-        <StatCard
-          icon={<Users className="h-5 w-5" />}
-          title="Авторы"
-          value={stats.overview.totalUsers}
-          color="text-purple-400"
-        />
-        <StatCard
-          icon={<TrendingUp className="h-5 w-5" />}
-          title="Активных"
-          value={stats.overview.activeSnippets}
-          color="text-amber-400"
-        />
+        <StatCard icon={<Code className="h-5 w-5" />} title="Всего сниппетов" value={stats.overview.totalSnippets} color="text-blue-400" />
+        <StatCard icon={<Eye className="h-5 w-5" />} title="Просмотры" value={stats.overview.totalViews} color="text-green-400" />
+        <StatCard icon={<Users className="h-5 w-5" />} title="Авторы" value={stats.overview.totalUsers} color="text-purple-400" />
+        <StatCard icon={<TrendingUp className="h-5 w-5" />} title="Активных" value={stats.overview.activeSnippets} color="text-amber-400" />
       </div>
     </div>
   );
@@ -115,9 +102,7 @@ function StatCard({ icon, title, value, color }: StatCardProps) {
   return (
     <div className="rounded-xl border border-white/[0.08] bg-[#0f131a] p-4">
       <div className="flex items-center justify-between mb-2">
-        <div className={`p-1.5 rounded-lg bg-white/[0.05] ${color}`}>
-          {icon}
-        </div>
+        <div className={`p-1.5 rounded-lg bg-white/[0.05] ${color}`}>{icon}</div>
       </div>
       <h3 className="text-sm font-medium text-[#8b949e] mb-1">{title}</h3>
       <p className="text-2xl font-bold text-white">{value.toLocaleString()}</p>

@@ -5,6 +5,17 @@ import { User, Eye, Code } from "lucide-react";
 import Link from "next/link";
 import { getLanguageConfig } from "@/lib/constants";
 
+// ============================================================
+// ТИПЫ ДЛЯ ОТВЕТОВ API
+// ============================================================
+
+/** Универсальная обёртка ответа Duskdrop API */
+interface ApiResponse<T> {
+  ok: boolean;
+  data?: T;
+  error?: string;
+}
+
 interface UserSnippets {
   slug: string;
   title: string | null;
@@ -32,14 +43,16 @@ export function UserProfile({ username }: UserProfileProps) {
 
   const fetchUserProfile = useCallback(async () => {
     try {
-      const res = await fetch(`/api/users/${username}`);
-      const data = await res.json();
+      const res = await fetch(`/api/users/${encodeURIComponent(username)}`);
       
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to load profile");
+      // ✅ Приводим тип ответа через generic-интерфейс
+      const json = (await res.json()) as ApiResponse<UserProfileData>;
+      
+      if (!res.ok || !json.ok || !json.data) {
+        throw new Error(json.error || "Failed to load profile");
       }
       
-      setProfile(data.data);
+      setProfile(json.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
