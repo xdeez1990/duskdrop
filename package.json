@@ -15,6 +15,7 @@
     "pages:deploy": "npx @opennextjs/cloudflare deploy"
   },
   "dependencies": {
+    "@smithy/core": "^3.42.1",
     "drizzle-orm": "0.45.2",
     "highlight.js": "^11.12.0",
     "html2canvas": "^1.4.1",

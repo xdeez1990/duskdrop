@@ -1,43 +1,38 @@
 // src/db/index.ts
-import { drizzle as drizzleD1 } from "drizzle-orm/d1";
-import { drizzle as drizzleLibsql } from "drizzle-orm/libsql";
-import { createClient } from "@libsql/client";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { D1Database } from "@cloudflare/workers-types";
+import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 import * as schema from "./schema";
 
-let _localDb: ReturnType<typeof drizzleLibsql> | null = null;
+export type DbInstance = DrizzleD1Database<typeof schema>;
 
-function getLocalDb() {
-  if (_localDb) return _localDb;
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    throw new Error("DATABASE_URL is required for local development");
+/**
+ * Возвращает экземпляр базы данных Cloudflare D1.
+ * Работает как в продакшене на Cloudflare Workers, так и локально через `wrangler dev`.
+ */
+export function getDb(env?: { DB?: D1Database }): DbInstance {
+  const d1 = env?.DB ?? (getCloudflareContext()?.env as { DB?: D1Database })?.DB;
+
+  if (!d1) {
+    throw new Error(
+      "Привязка Cloudflare D1 (DB) не найдена. Проверьте wrangler.toml или настройки Bindings."
+    );
   }
-  const client = createClient({ url });
-  _localDb = drizzleLibsql(client, { schema });
-  return _localDb;
+
+  return drizzle(d1, { schema });
 }
 
 /**
- * Универсальная функция получения БД.
- * Явно указываем возвращаемый тип через union, чтобы TS не выводил сломанное пересечение методов.
+ * Прокси-объект `db` для обратной совместимости со старыми импортами (`import { db } from "@/db"`).
+ * Вызывает `getDb()` лениво только в момент обращения к таблице, а не при старте воркера.
  */
-export function getDb(env?: any): ReturnType<typeof drizzleLibsql> | ReturnType<typeof drizzleD1> {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { getCloudflareContext } = require("@opennextjs/cloudflare");
-    const ctx = getCloudflareContext();
-    if (env || ctx?.env?.DB) {
-      return drizzleD1((env || ctx?.env)?.DB as D1Database, { schema });
-    }
-  } catch {
-    // Не на Cloudflare Workers — используем локальную БД
-  }
-  return getLocalDb();
-}
-
-// ✅ Экспорт для совместимости со старым кодом (локальная разработка)
-export const db = getLocalDb();
+export const db: DbInstance = new Proxy({} as DbInstance, {
+  get(_target, prop, receiver) {
+    const instance = getDb();
+    const value = Reflect.get(instance, prop, receiver);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
 
 export { schema };
 export type { D1Database };
