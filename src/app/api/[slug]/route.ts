@@ -43,7 +43,7 @@ export async function GET(
 
     // Check if snippet is expired
     const now = Date.now() / 1000;
-    if (snippet.expiresAt <= now) {
+    if ((snippet.expiresAt as unknown as number) <= now) {
       return NextResponse.json(
         { ok: false, error: "Срок жизни ссылки истёк" },
         { status: 410 }

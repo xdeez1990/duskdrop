@@ -2,7 +2,6 @@ import {
   integer,
   sqliteTable,
   text,
-  real,
 } from "drizzle-orm/sqlite-core";
 
 export const snippets = sqliteTable("snippets", {
@@ -19,8 +18,8 @@ export const snippets = sqliteTable("snippets", {
   password: text("password"),
   deleteToken: text("delete_token").unique(),
   views: integer("views").notNull().default(0),
-  createdAt: real("created_at").notNull(),
-  expiresAt: real("expires_at").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
 });
 
 export type Snippet = typeof snippets.$inferSelect;

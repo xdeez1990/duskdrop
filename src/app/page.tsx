@@ -32,7 +32,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       source &&
       !source.burnAfterRead &&
       !source.burned &&
-      source.expiresAt > Date.now() / 1000
+      (source.expiresAt as unknown as number) > Date.now() / 1000
     ) {
       forkContent = source.content;
       forkLanguage = source.language;

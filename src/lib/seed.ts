@@ -141,7 +141,11 @@ export async function getRecentPublicSnippets(limit: number = 8): Promise<Array<
       .orderBy(desc(snippets.createdAt))
       .limit(limit);
     
-    return result;
+    return result.map(item => ({
+      ...item,
+      createdAt: Math.floor((item.createdAt as unknown as Date).getTime() / 1000),
+      expiresAt: Math.floor((item.expiresAt as unknown as Date).getTime() / 1000)
+    }));
   } catch (err) {
     console.error("Failed to get recent snippets:", err);
     return [];
@@ -161,15 +165,6 @@ export async function ensureSeeded(): Promise<void> {
         {
           slug: "rb7x2k",
           title: "token_bucket.rb",
-          language: "ruby",
-          author: "Илья",
-          ttlLabel: "7d",
-          isUnlisted: false,
-          burnAfterRead: false,
-          burned: false,
-          views: 18,
-          createdAt: now / 1000,
-          expiresAt: (now + 7 * 24 * 3600 * 1000) / 1000,
           content: `# Потокобезопасный ограничитель частоты запросов (Token Bucket)
 class RateLimiter
   def initialize(limit:, period:)
@@ -194,19 +189,19 @@ class RateLimiter
     end
   end
 end`,
-        },
-        {
-          slug: "py9m4q",
-          title: "cache_ttl.py",
-          language: "python",
-          author: "Алина",
+          language: "ruby",
+          author: "Илья",
           ttlLabel: "7d",
           isUnlisted: false,
           burnAfterRead: false,
           burned: false,
-          views: 11,
-          createdAt: (now - 14 * 60 * 1000) / 1000,
-          expiresAt: (now + 7 * 24 * 3600 * 1000) / 1000,
+          views: 18,
+          createdAt: new Date(now),
+          expiresAt: new Date(now + 7 * 24 * 3600 * 1000),
+        },
+        {
+          slug: "py9m4q",
+          title: "cache_ttl.py",
           content: `import time
 from collections import OrderedDict
 from typing import Generic, Optional, TypeVar
@@ -236,19 +231,19 @@ class TTLCache(Generic[K, V]):
         self._store.move_to_end(key)
         if len(self._store) > self.maxsize:
             self._store.popitem(last=False)`,
-        },
-        {
-          slug: "sq4n8v",
-          title: "top_languages.sql",
-          language: "sql",
-          author: "Дмитрий",
+          language: "python",
+          author: "Алина",
           ttlLabel: "7d",
           isUnlisted: false,
           burnAfterRead: false,
           burned: false,
-          views: 7,
-          createdAt: (now - 4 * 60 * 1000) / 1000,
-          expiresAt: (now + 7 * 24 * 3600 * 1000) / 1000,
+          views: 11,
+          createdAt: new Date(now - 14 * 60 * 1000),
+          expiresAt: new Date(now + 7 * 24 * 3600 * 1000),
+        },
+        {
+          slug: "sq4n8v",
+          title: "top_languages.sql",
           content: `WITH active_snips AS (
   SELECT
     language,
@@ -266,6 +261,15 @@ SELECT
 FROM active_snips
 GROUP BY language
 ORDER BY snippets_total DESC, total_views DESC;`,
+          language: "sql",
+          author: "Дмитрий",
+          ttlLabel: "7d",
+          isUnlisted: false,
+          burnAfterRead: false,
+          burned: false,
+          views: 7,
+          createdAt: new Date(now - 4 * 60 * 1000),
+          expiresAt: new Date(now + 7 * 24 * 3600 * 1000),
         },
       ]);
     }

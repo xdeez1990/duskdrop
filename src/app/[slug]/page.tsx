@@ -33,7 +33,7 @@ export async function generateMetadata({
     .where(eq(snippets.slug, slug))
     .limit(1);
 
-  if (!item || item.burned || item.expiresAt < Date.now() / 1000) {
+  if (!item || item.burned || (item.expiresAt as unknown as number) < Date.now() / 1000) {
     return {
       title: "Ссылка недоступна — Duskdrop",
     };
@@ -90,7 +90,7 @@ export default async function SnippetShowPage({
   }
 
   // Check expiration
-  if (item.expiresAt < Date.now() / 1000 || item.burned) {
+  if ((item.expiresAt as unknown as number) < Date.now() / 1000 || item.burned) {
     await db.delete(snippets).where(eq(snippets.slug, slug));
 
     return (
