@@ -15,6 +15,7 @@ interface HomePageProps {
 
 export default async function HomePage({ searchParams }: HomePageProps) {
   const { fork } = await searchParams;
+  const now = Date.now() / 1000;
 
   let forkContent = "";
   let forkLanguage = "typescript";
@@ -32,7 +33,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       source &&
       !source.burnAfterRead &&
       !source.burned &&
-      (source.expiresAt as unknown as number) > Date.now() / 1000
+      (source.expiresAt as unknown as number) > now
     ) {
       forkContent = source.content;
       forkLanguage = source.language;

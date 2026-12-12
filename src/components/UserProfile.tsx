@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { User, Eye, Code } from "lucide-react";
 import Link from "next/link";
 import { getLanguageConfig } from "@/lib/constants";
@@ -30,7 +30,7 @@ export function UserProfile({ username }: UserProfileProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchUserProfile = async () => {
+  const fetchUserProfile = useCallback(async () => {
     try {
       const res = await fetch(`/api/users/${username}`);
       const data = await res.json();
@@ -45,11 +45,11 @@ export function UserProfile({ username }: UserProfileProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [username]);
 
   useEffect(() => {
     fetchUserProfile();
-  }, [username]);
+  }, [fetchUserProfile]);
 
   if (loading) {
     return (

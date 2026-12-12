@@ -29,9 +29,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="ru"
       className={`${inter.variable} ${jetbrainsMono.variable} dark`}
+      suppressHydrationWarning
     >
-        <SplashScreen />
       <body className="dusk-backdrop flex min-h-screen flex-col bg-[#090b10] text-[#e6edf3] antialiased">
+        <SplashScreen />
         <Header />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
           {children}

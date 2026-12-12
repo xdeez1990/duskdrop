@@ -8,6 +8,13 @@
       "when": 1797024849883,
       "tag": "0000_green_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797075603593,
+      "tag": "0001_cooing_major_mapleleaf",
+      "breakpoints": true
     }
   ]
 }

@@ -101,7 +101,7 @@ export async function POST(request: Request) {
     const deleteToken = crypto.randomUUID();
 
     const now = Date.now();
-    const expiresAt = ttl === "on_read" ? null : Math.floor(now / 1000) + ttlSeconds;
+    const expiresAtTimestamp = ttl === "on_read" ? null : Math.floor(now / 1000) + ttlSeconds;
 
     const [inserted] = await db
       .insert(snippets)
@@ -118,8 +118,8 @@ export async function POST(request: Request) {
         password: password ? password.slice(0, 100) : null,
         deleteToken,
         views: 0,
-        createdAt: new Date(Math.floor(now / 1000) * 1000),
-        expiresAt: expiresAt ? new Date(expiresAt * 1000) : new Date(Math.floor(now / 1000) * 1000 + ttlSeconds * 1000),
+        createdAt: new Date(now),
+        expiresAt: expiresAtTimestamp ? new Date(expiresAtTimestamp * 1000) : new Date(now + ttlSeconds * 1000),
       })
       .returning();
 
@@ -129,6 +129,7 @@ export async function POST(request: Request) {
         slug: inserted.slug,
         url: `/${inserted.slug}`,
         burnAfterRead: inserted.burnAfterRead,
+        deleteToken: deleteToken,
       },
       { status: 201 }
     );

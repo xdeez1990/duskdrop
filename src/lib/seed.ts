@@ -15,7 +15,7 @@ export async function getLanguageStats(): Promise<LanguageStats[]> {
         avgSize: avg(sql<number>`LENGTH(content)`)
       })
       .from(snippets)
-      .where(sql`${snippets.expiresAt} > strftime('%s', 'now') AND burned = false`)
+      .where(sql`expires_at > strftime('%s', 'now') AND burned = false`)
       .groupBy(snippets.language)
       .orderBy(desc(sql`count`))
       .limit(10);
@@ -42,7 +42,7 @@ export async function getUserStats(limit: number = 10): Promise<UserStats[]> {
         mostPopularLanguage: sql<string>`language`
       })
       .from(snippets)
-      .where(sql`${snippets.expiresAt} > strftime('%s', 'now') AND burned = false`)
+      .where(sql`expires_at > strftime('%s', 'now') AND burned = false`)
       .groupBy(snippets.author)
       .orderBy(desc(sql`snippetCount`))
       .limit(limit);
@@ -103,7 +103,7 @@ export async function getTopViewedSnippets(limit: number = 10): Promise<Array<{
         createdAt: sql<string>`strftime('%Y-%m-%d %H:%M:%S', created_at, 'unixepoch')`
       })
       .from(snippets)
-      .where(sql`${snippets.expiresAt} > strftime('%s', 'now') AND burned = false`)
+      .where(sql`expires_at > strftime('%s', 'now') AND burned = false`)
       .orderBy(desc(snippets.views))
       .limit(limit);
     
@@ -137,7 +137,7 @@ export async function getRecentPublicSnippets(limit: number = 8): Promise<Array<
         content: snippets.content
       })
       .from(snippets)
-      .where(sql`${snippets.expiresAt} > strftime('%s', 'now') AND burned = false AND is_unlisted = false`)
+      .where(sql`expires_at > strftime('%s', 'now') AND burned = false AND is_unlisted = false`)
       .orderBy(desc(snippets.createdAt))
       .limit(limit);
     
@@ -161,6 +161,9 @@ export async function ensureSeeded(): Promise<void> {
 
     if (count === 0) {
       const now = Date.now();
+      const nowInSeconds = Math.floor(now / 1000);
+      const oneWeekInSeconds = 7 * 24 * 3600;
+      
       await db.insert(snippets).values([
         {
           slug: "rb7x2k",
@@ -197,7 +200,7 @@ end`,
           burned: false,
           views: 18,
           createdAt: new Date(now),
-          expiresAt: new Date(now + 7 * 24 * 3600 * 1000),
+          expiresAt: new Date(now + oneWeekInSeconds * 1000),
         },
         {
           slug: "py9m4q",
@@ -239,7 +242,7 @@ class TTLCache(Generic[K, V]):
           burned: false,
           views: 11,
           createdAt: new Date(now - 14 * 60 * 1000),
-          expiresAt: new Date(now + 7 * 24 * 3600 * 1000),
+          expiresAt: new Date(now + oneWeekInSeconds * 1000),
         },
         {
           slug: "sq4n8v",
@@ -269,7 +272,7 @@ ORDER BY snippets_total DESC, total_views DESC;`,
           burned: false,
           views: 7,
           createdAt: new Date(now - 4 * 60 * 1000),
-          expiresAt: new Date(now + 7 * 24 * 3600 * 1000),
+          expiresAt: new Date(now + oneWeekInSeconds * 1000),
         },
       ]);
     }

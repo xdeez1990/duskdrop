@@ -53,6 +53,7 @@ export default async function SnippetShowPage({
   const { slug } = await params;
   const sp = await searchParams;
   const justCreated = sp.created === "1";
+  const now = Date.now() / 1000;
 
   await ensureSeeded();
 
@@ -90,7 +91,7 @@ export default async function SnippetShowPage({
   }
 
   // Check expiration
-  if ((item.expiresAt as unknown as number) < Date.now() / 1000 || item.burned) {
+  if ((item.expiresAt as unknown as number) < now || item.burned) {
     await db.delete(snippets).where(eq(snippets.slug, slug));
 
     return (
